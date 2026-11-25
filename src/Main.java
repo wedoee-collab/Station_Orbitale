@@ -9,6 +9,21 @@ public class Main {
     static int pv = 100;
     static int attaque = 15;
 
+    static String[] nomsEnnemis = {"Robot de ménage", "Créature du labo", "ARGOS"};
+    static int[] pvEnnemis = {30, 60, 90};
+    static int[] attaquesEnnemis = {8, 14, 16};
+    static String[] phrasesEnnemis = {
+        "\"Surface sale détectée. Nettoyage en cours.\"",
+        "\"GRAAAOU !\" (traduction : je vais te bouffer.)",
+        "\"Je vais t'éclater.\""
+    };
+
+    static int ennemiActuel = 0;
+
+    static String[] nomsObjets = {"Kit de soin", "Barre protéinée périmée"};
+    static int[] quantitesObjets = {2, 2};
+    static int[] soinsObjets = {30, 10};
+
     public static void afficherIntroduction() {
         System.out.println();
         System.out.println("BIP. BIP. BIIIIP.");
@@ -27,7 +42,8 @@ public class Main {
         System.out.println();
         System.out.println("Qu'est-ce que tu fous ?");
         System.out.println("1 - Vérifier que tu es encore en un seul morceau");
-        System.out.println("2 - Avancer courageusement (ou presque)");
+        System.out.println("2 - Avancer courageusement (ou pas)");
+        System.out.println("3 - Fouiller ton sac");
         System.out.println("0 - Retourner te cacher comme une merde");
     }
 
@@ -39,33 +55,134 @@ public class Main {
         System.out.println("Moral : étonnamment bon pour un joueur de WOW");
     }
 
+    public static void afficherInventaire() {
+        System.out.println();
+        System.out.println("Contenu du sac :");
+        for (int i = 0; i < nomsObjets.length; i++) {
+            System.out.println((i + 1) + " - " + nomsObjets[i] + " x" + quantitesObjets[i] + " (soigne " + soinsObjets[i] + " PV)");
+        }
+    }
+
+    public static boolean utiliserObjet() {
+        afficherInventaire();
+        System.out.println("0 - Refermer le sac");
+        System.out.print("Quel objet ? ");
+        String choix = scanner.nextLine();
+
+        if (choix.equals("0")) {
+            System.out.println("Tu refermes ton sac.");
+            return false;
+        }
+
+        int numero = -1;
+        for (int i = 0; i < nomsObjets.length; i++) {
+            if (choix.equals("" + (i + 1))) {
+                numero = i;
+            }
+        }
+
+        if (numero == -1) {
+            System.out.println("Cet objet n'existe pas, même dans tes rêves.");
+            return false;
+        }
+
+        if (!Inventaire.estDisponible(quantitesObjets[numero])) {
+            System.out.println("Plus aucun " + nomsObjets[numero] + ". Tu fouilles le fond du sac pour rien.");
+            return false;
+        }
+
+        int ancienPv = pv;
+        pv = Inventaire.pvApresSoin(pv, soinsObjets[numero], pvMax);
+        quantitesObjets[numero] = Inventaire.retirer(quantitesObjets[numero], 1);
+        System.out.println("Tu utilises : " + nomsObjets[numero] + ". +" + (pv - ancienPv) + " PV (" + pv + "/" + pvMax + ").");
+        System.out.println("Il en reste " + quantitesObjets[numero] + ".");
+        return true;
+    }
+
+    public static boolean combattre(int numero) {
+        String ennemi = nomsEnnemis[numero];
+        int pvEnnemi = pvEnnemis[numero];
+        int attaqueEnnemi = attaquesEnnemis[numero];
+
+        System.out.println();
+        System.out.println("Attention ! " + ennemi + " te barre la route ! (" + pvEnnemi + " PV)");
+        System.out.println(ennemi + " : " + phrasesEnnemis[numero]);
+
+        while (!Combat.combatTermine(pv, pvEnnemi)) {
+            System.out.println();
+            System.out.println(nom + " : " + pv + " PV | " + ennemi + " : " + pvEnnemi + " PV");
+            System.out.println("1 - Taper de toutes tes forces");
+            System.out.println("2 - Fouiller ton sac");
+            System.out.print("Ton choix : ");
+            String choix = scanner.nextLine();
+
+            boolean aAgi = false;
+            if (choix.equals("1")) {
+                pvEnnemi = Combat.pvApresAttaque(pvEnnemi, attaque);
+                System.out.println("Tu infliges " + attaque + " dégâts. " + ennemi + " : " + pvEnnemi + " PV.");
+                aAgi = true;
+            } else if (choix.equals("2")) {
+                aAgi = utiliserObjet();
+            } else {
+                System.out.println("Tu hésites... L'ennemi te regarde bizarrement. Choisis une vraie action stp.");
+            }
+
+            if (aAgi && Personnage.estVivant(pvEnnemi)) {
+                pv = Combat.pvApresAttaque(pv, attaqueEnnemi);
+                System.out.println(ennemi + " riposte et t'inflige " + attaqueEnnemi + " dégâts. Il te reste " + pv + " PV.");
+            }
+        }
+
+        if (Personnage.estVivant(pv)) {
+            System.out.println(ennemi + " est dead ! ( t'es trop heureux ).");
+            return true;
+        } else {
+            System.out.println(ennemi + " t'a eu ( MDR ). Tu t'effondres sur le sol froid de la station...");
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
         System.out.println("-- STATION ORBITALE --");
-        System.out.print("Ton nom, et vite ? ");
+        System.out.print("Ton nom, et vite la ? ");
         nom = scanner.nextLine();
 
         afficherIntroduction();
 
-        String choix;
+        boolean enJeu = true;
         do {
             afficherMenu();
             System.out.print("Ton choix : ");
-            choix = scanner.nextLine();
+            String choix = scanner.nextLine();
 
             switch (choix) {
                 case "1":
                     afficherEtat();
                     break;
                 case "2":
-                    System.out.println("Tu fais un pas vers la porte... mais elle ne s'ouvre pas mdr.");
+                    boolean gagne = combattre(ennemiActuel);
+                    if (!gagne) {
+                        System.out.println("*** GAME OVER ***");
+                        enJeu = false;
+                    } else {
+                        ennemiActuel++;
+                        if (ennemiActuel == nomsEnnemis.length) {
+                            System.out.println("*** Ta tout bz ! La capsule t'attend. ***");
+                            enJeu = false;
+                        }
+                    }
+                    break;
+                case "3":
+                    utiliserObjet();
                     break;
                 case "0":
                     System.out.println("ARGOS te souhaite une bonne nuit, pour toujours.");
+                    enJeu = false;
                     break;
                 default:
                     System.out.println("ARGOS : \"Commande non reconnue. Même moi je ne comprends pas.\"");
             }
-        } while (!choix.equals("0"));
+        } while (enJeu);
 
         scanner.close();
     }

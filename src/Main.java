@@ -7,9 +7,11 @@ public class Main {
     static String nom;
     static int pvMax = 100;
     static int pv = 100;
+    // Le héros tue chaque ennemi en un nombre exact de coups (15 divise 30, 60 et 90)
     static int attaque = 15;
 
-    static String[] nomsEnnemis = {"Robot de ménage", "Créature du labo", "ARGOS"};
+    // Ennemis rencontrés dans l'ordre : sans soin, le héros arrive à 50 PV face à ARGOS et perd
+    static String[] nomsEnnemis ={"Robot de ménage", "Créature du labo", "ARGOS"};
     static int[] pvEnnemis = {30, 60, 90};
     static int[] attaquesEnnemis = {8, 14, 16};
     static String[] phrasesEnnemis = {
@@ -20,7 +22,8 @@ public class Main {
 
     static int ennemiActuel = 0;
 
-    static String[] nomsObjets = {"Kit de soin", "Barre protéinée périmée"};
+    // Un même indice désigne le même objet dans les trois tableaux
+    static String[] nomsObjets ={"Kit de soin", "Barre protéinée périmée"};
     static int[] quantitesObjets = {2, 2};
     static int[] soinsObjets = {30, 10};
 
@@ -63,6 +66,7 @@ public class Main {
         }
     }
 
+    // Renvoie true seulement si un objet a vraiment été consommé, pour savoir si l'ennemi riposte
     public static boolean utiliserObjet() {
         afficherInventaire();
         System.out.println("0 - Refermer le sac");
@@ -127,6 +131,7 @@ public class Main {
                 System.out.println("Tu hésites... L'ennemi te regarde bizarrement. Choisis une vraie action stp.");
             }
 
+            // Un ennemi vaincu ne riposte pas, et une action annulée ne coûte pas de tour
             if (aAgi && Personnage.estVivant(pvEnnemi)) {
                 pv = Combat.pvApresAttaque(pv, attaqueEnnemi);
                 System.out.println(ennemi + " riposte et t'inflige " + attaqueEnnemi + " dégâts. Il te reste " + pv + " PV.");

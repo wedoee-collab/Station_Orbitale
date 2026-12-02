@@ -4,6 +4,7 @@ public class Inventaire {
         return quantite > 0;
     }
 
+    // Refuse tout retrait qui rendrait le stock négatif
     public static int retirer(int quantite, int nombre) {
         if (nombre < 0) {
             throw new IllegalArgumentException("Impossible de retirer une quantité négative");
@@ -14,6 +15,7 @@ public class Inventaire {
         return quantite - nombre;
     }
 
+    // Le soin ne peut jamais faire dépasser le maximum de PV
     public static int pvApresSoin(int pv, int soin, int pvMax) {
         if (pv < 0) {
             throw new IllegalArgumentException("PV négatifs interdits");

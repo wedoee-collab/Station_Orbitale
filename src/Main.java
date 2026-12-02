@@ -7,10 +7,14 @@ public class Main {
     static String nom;
     static int pvMax = 100;
     static int pv = 100;
-    // Le héros tue chaque ennemi en un nombre exact de coups (15 divise 30, 60 et 90)
     static int attaque = 15;
 
-    // Un lieu par ennemi, dans l'ordre : sans soin, le héros arrive à 50 PV face à ARGOS et perd
+    // Le couteau est trouvé au début de l'aventure, l'AK-47 seulement si on force l'armoire du laboratoire
+    static String[] nomsArmes = {"Couteau", "AK-47"};
+    static int[] bonusArmes = {5, 15};
+    static boolean[] armesPossedees = {false, false};
+
+    // Un lieu par ennemi, dans l'ordre : sans soin ni AK-47, ARGOS ramène le héros pile à 0 PV
     static String[] nomsLieux = {"Dortoir", "Laboratoire", "Salle des machines"};
     static String[] nomsEnnemis = {"Robot de ménage", "Créature du labo", "ARGOS"};
     static int[] pvEnnemis = {30, 60, 90};
@@ -55,7 +59,12 @@ public class Main {
         System.out.println();
         System.out.println("Diagnostic de " + nom);
         System.out.println("PV : " + pv + "/" + pvMax);
-        System.out.println("Attaque : " + attaque);
+        System.out.println("Attaque : " + Combat.attaqueTotale(attaque, bonusArmes, armesPossedees));
+        for (int i = 0; i < nomsArmes.length; i++) {
+            if (armesPossedees[i]) {
+                System.out.println("Arme : " + nomsArmes[i] + " (+" + bonusArmes[i] + ")");
+            }
+        }
         System.out.println("Prochain lieu : " + nomsLieux[lieuActuel]);
         System.out.println("Moral : étonnamment bon pour un joueur de WOW");
     }
@@ -130,6 +139,11 @@ public class Main {
         System.out.println("Tu gagnes : " + nomsObjets[numero] + ". Tu en as maintenant " + quantitesObjets[numero] + ".");
     }
 
+    public static void gagnerArme(int numero) {
+        armesPossedees[numero] = true;
+        System.out.println("Tu ramasses : " + nomsArmes[numero] + ". Attaque +" + bonusArmes[numero] + ".");
+    }
+
     public static void perdrePv(int degats) {
         pv = Combat.pvApresAttaque(pv, degats);
         System.out.println("Tu perds " + degats + " PV. Il te reste " + pv + " PV.");
@@ -137,6 +151,8 @@ public class Main {
 
     public static void sceneDortoir() {
         System.out.println("Des lits défaits, des chaussettes qui flottent, une odeur de mort. Normal.");
+        System.out.println("Sous ton oreiller, un couteau de cuisine. Tu ne te souviens pas l'avoir mis là.");
+        gagnerArme(0);
         System.out.println("Une rangée de casiers est entrouverte. Au fond, un bruit d'aspirateur approche.");
         String choix = demanderChoix("Fouiller les casiers", "Filer vers la porte");
         if (choix.equals("1")) {
@@ -154,6 +170,8 @@ public class Main {
         if (choix.equals("1")) {
             System.out.println("CRAC ! L'armoire cède... et le bruit réveille quelque chose.");
             gagnerObjet(0);
+            System.out.println("Derrière les médicaments, un AK-47. Personne ne saura jamais pourquoi il était là.");
+            gagnerArme(1);
             System.out.println("Une masse poilue te tombe dessus par surprise !");
             perdrePv(attaquesEnnemis[1]);
         } else {
@@ -208,8 +226,9 @@ public class Main {
 
             boolean aAgi = true;
             if (choix.equals("1")) {
-                pvEnnemi = Combat.pvApresAttaque(pvEnnemi, attaque);
-                System.out.println("Tu infliges " + attaque + " dégâts. " + ennemi + " : " + pvEnnemi + " PV.");
+                int degats = Combat.attaqueTotale(attaque, bonusArmes, armesPossedees);
+                pvEnnemi = Combat.pvApresAttaque(pvEnnemi, degats);
+                System.out.println("Tu infliges " + degats + " dégâts. " + ennemi + " : " + pvEnnemi + " PV.");
             } else {
                 aAgi = utiliserObjet();
             }

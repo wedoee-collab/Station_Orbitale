@@ -41,7 +41,7 @@ Dans VS Code, il suffit d'ajouter `lib/junit-platform-console-standalone-1.11.4.
 | Fichier | Rôle |
 |---|---|
 | `src/Main.java` | Menu, scènes de l'aventure, boucle de combat, affichage |
-| `src/Combat.java` | Calcul des PV après une attaque, détection de fin de combat |
+| `src/Combat.java` | Calcul de l'attaque avec les armes, des PV après une attaque, détection de fin de combat |
 | `src/Inventaire.java` | Disponibilité d'un objet, ajout et retrait du stock, PV après soin |
 | `src/Personnage.java` | Détection de la mort du personnage |
 | `test/` | Tests JUnit 5 des règles du jeu |
@@ -51,6 +51,7 @@ Les règles de calcul sont séparées de `Scanner` et `System.out.println` pour 
 ## Règles du jeu
 
 - Le héros commence avec 100 PV (maximum 100) et 15 d'attaque.
+- Le couteau (+5) est trouvé au début de l'aventure. L'AK-47 (+15) n'est trouvé que si le joueur force l'armoire du laboratoire. Les bonus s'ajoutent à l'attaque de base et se cumulent.
 - Une attaque retire exactement les dégâts de l'attaquant. Les PV ne descendent jamais sous 0.
 - Un personnage à 0 PV est mort et ne riposte plus. Le combat s'arrête dès qu'un des deux tombe à 0.
 - Le kit de soin rend 30 PV, la barre protéinée 10 PV, sans jamais dépasser le maximum. Un objet n'est pas consommé si les PV sont déjà au maximum.
@@ -63,7 +64,7 @@ Les règles de calcul sont séparées de `Scanner` et `System.out.println` pour 
 | Créature du labo | Laboratoire | 60 | 14 |
 | ARGOS | Salle des machines | 90 | 16 |
 
-Sans utiliser d'objet, le héros arrive face à ARGOS avec 50 PV et perd : il faut gérer l'inventaire pour gagner.
+Sans soin et sans AK-47, le héros arrive face à ARGOS avec 64 PV et ARGOS le ramène pile à 0 : il faut se soigner ou trouver l'AK-47 pour gagner.
 
 ## Fonctionnalités réalisées
 
@@ -73,13 +74,15 @@ Sans utiliser d'objet, le héros arrive face à ARGOS avec 50 PV et perd : il fa
 - Aventure en trois lieux avec un choix à conséquence dans chaque lieu
 - Fin de victoire et fin de défaite
 - Saisies invalides gérées partout sans planter le jeu
-- 30 tests JUnit sur le combat, le soin, l'inventaire et l'état du personnage (cas nominaux, limites et invalides)
+- 35 tests JUnit sur le combat, les armes, le soin, l'inventaire et l'état du personnage (cas nominaux, limites et invalides)
+
+Bonus : deux armes qui augmentent l'attaque (couteau trouvé au réveil, AK-47 caché dans l'armoire du laboratoire).
 
 ## Couverture des tests
 
 Les tests couvrent toutes les règles de calcul :
 
-- `Combat` : attaque ordinaire, attaque sans dégâts, attaque qui ramène pile à 0, attaque plus forte que les PV restants, valeurs négatives refusées, fin de combat quand l'un ou l'autre tombe à 0.
+- `Combat` : attaque ordinaire, attaque sans dégâts, attaque qui ramène pile à 0, attaque plus forte que les PV restants, valeurs négatives refusées, fin de combat quand l'un ou l'autre tombe à 0, attaque sans arme, avec une seule arme ou avec les deux.
 - `Inventaire` : stock disponible ou vide, ajout, retrait normal, retrait égal au stock, retrait supérieur au stock, quantités négatives refusées.
 - Soin : soin ordinaire, soin plafonné près du maximum, soin qui tombe pile sur le maximum, soin inutile à PV max, valeurs négatives refusées.
 - `Personnage` : vivant, vivant à 1 PV, mort à exactement 0 PV.

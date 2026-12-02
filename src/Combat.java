@@ -15,6 +15,20 @@ public class Combat {
         return resultat;
     }
 
+    // L'attaque totale est l'attaque de base plus le bonus de chaque arme possédée
+    public static int attaqueTotale(int attaqueBase, int[] bonusArmes, boolean[] armesPossedees) {
+        if (attaqueBase < 0) {
+            throw new IllegalArgumentException("Attaque négative interdite");
+        }
+        int total = attaqueBase;
+        for (int i = 0; i < bonusArmes.length; i++) {
+            if (armesPossedees[i]) {
+                total = total + bonusArmes[i];
+            }
+        }
+        return total;
+    }
+
     // Le combat s'arrête dès qu'un des deux combattants tombe à 0 PV
     public static boolean combatTermine(int pvJoueur, int pvEnnemi) {
         return !Personnage.estVivant(pvJoueur) || !Personnage.estVivant(pvEnnemi);

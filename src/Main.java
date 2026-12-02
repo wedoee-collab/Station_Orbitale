@@ -97,6 +97,11 @@ public class Main {
             return false;
         }
 
+        if (!Inventaire.soinUtile(pv, pvMax)) {
+            System.out.println("Tu es déjà en pleine forme. Garde ça pour plus tard.");
+            return false;
+        }
+
         int ancienPv = pv;
         pv = Inventaire.pvApresSoin(pv, soinsObjets[numero], pvMax);
         quantitesObjets[numero] = Inventaire.retirer(quantitesObjets[numero], 1);
@@ -106,16 +111,19 @@ public class Main {
     }
 
     public static String demanderChoix(String option1, String option2) {
-        while (true) {
+        String choix;
+        boolean valide;
+        do {
             System.out.println("1 - " + option1);
             System.out.println("2 - " + option2);
             System.out.print("Ton choix : ");
-            String choix = scanner.nextLine();
-            if (choix.equals("1") || choix.equals("2")) {
-                return choix;
+            choix = scanner.nextLine();
+            valide = choix.equals("1") || choix.equals("2");
+            if (!valide) {
+                System.out.println("ARGOS : \"Ce n'était pas une des options. Réessaie, humain.\"");
             }
-            System.out.println("ARGOS : \"Ce n'était pas une des options. Réessaie, humain.\"");
-        }
+        } while (!valide);
+        return choix;
     }
 
     public static void gagnerObjet(int numero) {
@@ -225,17 +233,17 @@ public class Main {
         }
 
         if (Personnage.estVivant(pv)) {
-            System.out.println(ennemi + " est dead ! ( t'es trop heureux ).");
+            System.out.println(ennemi + " est dead ! (t'es trop heureux).");
             return true;
         } else {
-            System.out.println(ennemi + " t'a eu ( MDR ). Tu t'effondres sur le sol froid de la station...");
+            System.out.println(ennemi + " t'a eu (MDR). Tu t'effondres sur le sol froid de la station...");
             return false;
         }
     }
 
     public static void main(String[] args) {
         System.out.println("-- STATION ORBITALE --");
-        System.out.print("Ton nom, et vite la ? ");
+        System.out.print("Ton nom, et vite là ? ");
         nom = scanner.nextLine();
 
         afficherIntroduction();
@@ -260,7 +268,7 @@ public class Main {
                         if (lieuActuel == nomsLieux.length) {
                             System.out.println();
                             System.out.println("Tu sautes dans la capsule. Les moteurs rugissent, la station rétrécit derrière toi.");
-                            System.out.println("*** Ta tout bz ! Tu es sauvé, " + nom + ". ***");
+                            System.out.println("*** T'as tout bz ! Tu es sauvé, " + nom + ". ***");
                             enJeu = false;
                         }
                     }

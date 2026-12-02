@@ -22,6 +22,10 @@ public class Inventaire {
         return quantite + nombre;
     }
 
+    public static boolean soinUtile(int pv, int pvMax) {
+        return pv < pvMax;
+    }
+
     // Le soin ne peut jamais faire dépasser le maximum de PV
     public static int pvApresSoin(int pv, int soin, int pvMax) {
         if (pv < 0) {

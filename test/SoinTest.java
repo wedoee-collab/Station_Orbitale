@@ -25,6 +25,16 @@ public class SoinTest {
     }
 
     @Test
+    void soinUtileSiPvSousLeMaximum() {
+        assertTrue(Inventaire.soinUtile(99, 100));
+    }
+
+    @Test
+    void soinInutileSiPvAuMaximum() {
+        assertFalse(Inventaire.soinUtile(100, 100));
+    }
+
+    @Test
     void soinNegatifEstRefuse() {
         assertThrows(IllegalArgumentException.class, () -> Inventaire.pvApresSoin(50, -10, 100));
     }

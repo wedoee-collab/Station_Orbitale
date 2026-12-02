@@ -243,8 +243,13 @@ public class Main {
 
     public static void main(String[] args) {
         System.out.println("-- STATION ORBITALE --");
-        System.out.print("Ton nom, et vite là ? ");
-        nom = scanner.nextLine();
+        do {
+            System.out.print("Ton nom, et vite là ? ");
+            nom = scanner.nextLine().trim();
+            if (nom.isEmpty()) {
+                System.out.println("ARGOS : \"Même les cadavres ont un nom. Réessaie.\"");
+            }
+        } while (nom.isEmpty());
 
         afficherIntroduction();
 

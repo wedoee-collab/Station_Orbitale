@@ -75,11 +75,6 @@ public class Main {
         System.out.print("Quel objet ? ");
         String choix = scanner.nextLine();
 
-        if (choix.equals("0")) {
-            System.out.println("Tu refermes ton sac.");
-            return false;
-        }
-
         int numero = -1;
         for (int i = 0; i < nomsObjets.length; i++) {
             if (choix.equals("" + (i + 1))) {
@@ -88,7 +83,11 @@ public class Main {
         }
 
         if (numero == -1) {
-            System.out.println("Cet objet n'existe pas, même dans tes rêves.");
+            if (choix.equals("0")) {
+                System.out.println("Tu refermes ton sac.");
+            } else {
+                System.out.println("Cet objet n'existe pas, même dans tes rêves.");
+            }
             return false;
         }
 
@@ -137,8 +136,6 @@ public class Main {
     }
 
     public static void sceneDortoir() {
-        System.out.println();
-        System.out.println("-- DORTOIR --");
         System.out.println("Des lits défaits, des chaussettes qui flottent, une odeur de mort. Normal.");
         System.out.println("Une rangée de casiers est entrouverte. Au fond, un bruit d'aspirateur approche.");
         String choix = demanderChoix("Fouiller les casiers", "Filer vers la porte");
@@ -151,8 +148,6 @@ public class Main {
     }
 
     public static void sceneLaboratoire() {
-        System.out.println();
-        System.out.println("-- LABORATOIRE --");
         System.out.println("Des éprouvettes brisées partout. Une cage géante, ouverte. Vide. Super.");
         System.out.println("Une armoire à pharmacie est accrochée au mur, de l'autre côté de la salle.");
         String choix = demanderChoix("Forcer l'armoire à pharmacie", "Traverser sur la pointe des pieds");
@@ -167,8 +162,6 @@ public class Main {
     }
 
     public static void sceneSalleDesMachines() {
-        System.out.println();
-        System.out.println("-- SALLE DES MACHINES --");
         System.out.println("La capsule de secours est juste derrière. Entre elle et toi : le coeur d'ARGOS.");
         System.out.println("Un gros câble alimente ses circuits. Il grésille méchamment.");
         String choix = demanderChoix("Arracher le câble à mains nues", "Affronter ARGOS à pleine puissance");
@@ -182,6 +175,8 @@ public class Main {
     }
 
     public static boolean avancer() {
+        System.out.println();
+        System.out.println("-- " + nomsLieux[lieuActuel] + " --");
         if (lieuActuel == 0) {
             sceneDortoir();
         } else if (lieuActuel == 1) {
@@ -209,20 +204,14 @@ public class Main {
         while (!Combat.combatTermine(pv, pvEnnemi)) {
             System.out.println();
             System.out.println(nom + " : " + pv + " PV | " + ennemi + " : " + pvEnnemi + " PV");
-            System.out.println("1 - Taper de toutes tes forces");
-            System.out.println("2 - Fouiller ton sac");
-            System.out.print("Ton choix : ");
-            String choix = scanner.nextLine();
+            String choix = demanderChoix("Taper de toutes tes forces", "Fouiller ton sac");
 
-            boolean aAgi = false;
+            boolean aAgi = true;
             if (choix.equals("1")) {
                 pvEnnemi = Combat.pvApresAttaque(pvEnnemi, attaque);
                 System.out.println("Tu infliges " + attaque + " dégâts. " + ennemi + " : " + pvEnnemi + " PV.");
-                aAgi = true;
-            } else if (choix.equals("2")) {
-                aAgi = utiliserObjet();
             } else {
-                System.out.println("Tu hésites... L'ennemi te regarde bizarrement. Choisis une vraie action stp.");
+                aAgi = utiliserObjet();
             }
 
             // Un ennemi vaincu ne riposte pas, et une action annulée ne coûte pas de tour
@@ -235,10 +224,9 @@ public class Main {
         if (Personnage.estVivant(pv)) {
             System.out.println(ennemi + " est dead ! (t'es trop heureux).");
             return true;
-        } else {
-            System.out.println(ennemi + " t'a eu (MDR). Tu t'effondres sur le sol froid de la station...");
-            return false;
         }
+        System.out.println(ennemi + " t'a eu (MDR). Tu t'effondres sur le sol froid de la station...");
+        return false;
     }
 
     public static void main(String[] args) {
@@ -264,8 +252,7 @@ public class Main {
                     afficherEtat();
                     break;
                 case "2":
-                    boolean gagne = avancer();
-                    if (!gagne) {
+                    if (!avancer()) {
                         System.out.println("*** GAME OVER ***");
                         enJeu = false;
                     } else {

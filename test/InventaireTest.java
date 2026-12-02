@@ -35,6 +35,21 @@ public class InventaireTest {
     }
 
     @Test
+    void ajoutAugmenteLeStock() {
+        assertEquals(3, Inventaire.ajouter(2, 1));
+    }
+
+    @Test
+    void ajoutDansStockVide() {
+        assertEquals(1, Inventaire.ajouter(0, 1));
+    }
+
+    @Test
+    void ajoutNegatifEstRefuse() {
+        assertThrows(IllegalArgumentException.class, () -> Inventaire.ajouter(2, -1));
+    }
+
+    @Test
     void retraitNegatifEstRefuse() {
         assertThrows(IllegalArgumentException.class, () -> Inventaire.retirer(2, -1));
     }

@@ -15,6 +15,13 @@ public class Inventaire {
         return quantite - nombre;
     }
 
+    public static int ajouter(int quantite, int nombre) {
+        if (nombre < 0) {
+            throw new IllegalArgumentException("Impossible d'ajouter une quantité négative");
+        }
+        return quantite + nombre;
+    }
+
     // Le soin ne peut jamais faire dépasser le maximum de PV
     public static int pvApresSoin(int pv, int soin, int pvMax) {
         if (pv < 0) {

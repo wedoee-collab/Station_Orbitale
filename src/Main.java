@@ -10,8 +10,9 @@ public class Main {
     // Le héros tue chaque ennemi en un nombre exact de coups (15 divise 30, 60 et 90)
     static int attaque = 15;
 
-    // Ennemis rencontrés dans l'ordre : sans soin, le héros arrive à 50 PV face à ARGOS et perd
-    static String[] nomsEnnemis ={"Robot de ménage", "Créature du labo", "ARGOS"};
+    // Un lieu par ennemi, dans l'ordre : sans soin, le héros arrive à 50 PV face à ARGOS et perd
+    static String[] nomsLieux = {"Dortoir", "Laboratoire", "Salle des machines"};
+    static String[] nomsEnnemis = {"Robot de ménage", "Créature du labo", "ARGOS"};
     static int[] pvEnnemis = {30, 60, 90};
     static int[] attaquesEnnemis = {8, 14, 16};
     static String[] phrasesEnnemis = {
@@ -20,10 +21,10 @@ public class Main {
         "\"Je vais t'éclater.\""
     };
 
-    static int ennemiActuel = 0;
+    static int lieuActuel = 0;
 
     // Un même indice désigne le même objet dans les trois tableaux
-    static String[] nomsObjets ={"Kit de soin", "Barre protéinée périmée"};
+    static String[] nomsObjets = {"Kit de soin", "Barre protéinée périmée"};
     static int[] quantitesObjets = {2, 2};
     static int[] soinsObjets = {30, 10};
 
@@ -45,7 +46,7 @@ public class Main {
         System.out.println();
         System.out.println("Qu'est-ce que tu fous ?");
         System.out.println("1 - Vérifier que tu es encore en un seul morceau");
-        System.out.println("2 - Avancer courageusement (ou pas)");
+        System.out.println("2 - Avancer vers : " + nomsLieux[lieuActuel]);
         System.out.println("3 - Fouiller ton sac");
         System.out.println("0 - Retourner te cacher comme une merde");
     }
@@ -55,6 +56,7 @@ public class Main {
         System.out.println("Diagnostic de " + nom);
         System.out.println("PV : " + pv + "/" + pvMax);
         System.out.println("Attaque : " + attaque);
+        System.out.println("Prochain lieu : " + nomsLieux[lieuActuel]);
         System.out.println("Moral : étonnamment bon pour un joueur de WOW");
     }
 
@@ -101,6 +103,90 @@ public class Main {
         System.out.println("Tu utilises : " + nomsObjets[numero] + ". +" + (pv - ancienPv) + " PV (" + pv + "/" + pvMax + ").");
         System.out.println("Il en reste " + quantitesObjets[numero] + ".");
         return true;
+    }
+
+    public static String demanderChoix(String option1, String option2) {
+        while (true) {
+            System.out.println("1 - " + option1);
+            System.out.println("2 - " + option2);
+            System.out.print("Ton choix : ");
+            String choix = scanner.nextLine();
+            if (choix.equals("1") || choix.equals("2")) {
+                return choix;
+            }
+            System.out.println("ARGOS : \"Ce n'était pas une des options. Réessaie, humain.\"");
+        }
+    }
+
+    public static void gagnerObjet(int numero) {
+        quantitesObjets[numero] = Inventaire.ajouter(quantitesObjets[numero], 1);
+        System.out.println("Tu gagnes : " + nomsObjets[numero] + ". Tu en as maintenant " + quantitesObjets[numero] + ".");
+    }
+
+    public static void perdrePv(int degats) {
+        pv = Combat.pvApresAttaque(pv, degats);
+        System.out.println("Tu perds " + degats + " PV. Il te reste " + pv + " PV.");
+    }
+
+    public static void sceneDortoir() {
+        System.out.println();
+        System.out.println("-- DORTOIR --");
+        System.out.println("Des lits défaits, des chaussettes qui flottent, une odeur de mort. Normal.");
+        System.out.println("Une rangée de casiers est entrouverte. Au fond, un bruit d'aspirateur approche.");
+        String choix = demanderChoix("Fouiller les casiers", "Filer vers la porte");
+        if (choix.equals("1")) {
+            System.out.println("Entre deux slips sales, tu trouves quelque chose de comestible. Enfin, presque.");
+            gagnerObjet(1);
+        } else {
+            System.out.println("Tu files sans rien toucher. Prudent, mais les mains vides.");
+        }
+    }
+
+    public static void sceneLaboratoire() {
+        System.out.println();
+        System.out.println("-- LABORATOIRE --");
+        System.out.println("Des éprouvettes brisées partout. Une cage géante, ouverte. Vide. Super.");
+        System.out.println("Une armoire à pharmacie est accrochée au mur, de l'autre côté de la salle.");
+        String choix = demanderChoix("Forcer l'armoire à pharmacie", "Traverser sur la pointe des pieds");
+        if (choix.equals("1")) {
+            System.out.println("CRAC ! L'armoire cède... et le bruit réveille quelque chose.");
+            gagnerObjet(0);
+            System.out.println("Une masse poilue te tombe dessus par surprise !");
+            perdrePv(attaquesEnnemis[1]);
+        } else {
+            System.out.println("Tu avances sans un bruit. Pas assez discret quand même.");
+        }
+    }
+
+    public static void sceneSalleDesMachines() {
+        System.out.println();
+        System.out.println("-- SALLE DES MACHINES --");
+        System.out.println("La capsule de secours est juste derrière. Entre elle et toi : le coeur d'ARGOS.");
+        System.out.println("Un gros câble alimente ses circuits. Il grésille méchamment.");
+        String choix = demanderChoix("Arracher le câble à mains nues", "Affronter ARGOS à pleine puissance");
+        if (choix.equals("1")) {
+            System.out.println("BZZZT ! Tu prends une sacrée décharge, mais ARGOS perd une partie de son énergie.");
+            perdrePv(20);
+            pvEnnemis[2] = Combat.pvApresAttaque(pvEnnemis[2], 30);
+        } else {
+            System.out.println("ARGOS : \"Courageux. Et stupide. Surtout stupide.\"");
+        }
+    }
+
+    public static boolean avancer() {
+        if (lieuActuel == 0) {
+            sceneDortoir();
+        } else if (lieuActuel == 1) {
+            sceneLaboratoire();
+        } else {
+            sceneSalleDesMachines();
+        }
+
+        if (!Personnage.estVivant(pv)) {
+            System.out.println("Tu t'effondres avant même le combat. Pas ta journée.");
+            return false;
+        }
+        return combattre(lieuActuel);
     }
 
     public static boolean combattre(int numero) {
@@ -165,14 +251,16 @@ public class Main {
                     afficherEtat();
                     break;
                 case "2":
-                    boolean gagne = combattre(ennemiActuel);
+                    boolean gagne = avancer();
                     if (!gagne) {
                         System.out.println("*** GAME OVER ***");
                         enJeu = false;
                     } else {
-                        ennemiActuel++;
-                        if (ennemiActuel == nomsEnnemis.length) {
-                            System.out.println("*** Ta tout bz ! La capsule t'attend. ***");
+                        lieuActuel++;
+                        if (lieuActuel == nomsLieux.length) {
+                            System.out.println();
+                            System.out.println("Tu sautes dans la capsule. Les moteurs rugissent, la station rétrécit derrière toi.");
+                            System.out.println("*** Ta tout bz ! Tu es sauvé, " + nom + ". ***");
                             enJeu = false;
                         }
                     }

@@ -96,4 +96,4 @@ Bug introduit volontairement dans `Combat.pvApresAttaque` : la condition `if (re
 1. Le test `attaqueTropForteNeDescendPasSousZero` échoue : `expected: <0> but was: <-6>`. Un héros à 10 PV qui prend 16 dégâts se retrouve à -6 PV.
 2. Point d'arrêt sur la ligne `if (resultat < ...)`, puis test relancé en mode debug. L'inspection des variables montre `pv = 10`, `degats = 16`, `resultat = -6`.
 3. En pas à pas, l'exécution saute directement à `return resultat` sans passer par `resultat = 0` : la condition est fausse car -6 n'est pas inférieur à -10. Les PV négatifs entre -1 et -10 ne sont donc jamais ramenés à 0.
-4. Correction : retour à `if (resultat < 0)`. Le test concerné repasse, puis toute la suite (30 tests) réussit.
+4. Correction : retour à `if (resultat < 0)`. Le test concerné repasse, puis toute la suite (35 tests) réussit.
